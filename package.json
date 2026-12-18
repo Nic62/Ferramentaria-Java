@@ -1,12 +1,10 @@
 {
   "name": "controle-ferramentas",
   "version": "1.0.0",
-  "description": "Sistema de Gestao de Ferramentas CAOA",
+  "description": "Sistema web de controle de ferramentas e estoque pequeno, com login por usuário e níveis de acesso.",
   "main": "src/server.js",
   "scripts": {
-  "start": "node src/server.js",
-  "dev": "node --watch src/server.js"
-}
+    "start": "node src/server.js",
     "dev": "node --watch src/server.js"
   },
   "keywords": [],
