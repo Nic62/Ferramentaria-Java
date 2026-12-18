@@ -4,7 +4,9 @@
   "description": "Sistema de Gestao de Ferramentas CAOA",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
+  "start": "node src/server.js",
+  "dev": "node --watch src/server.js"
+}
     "dev": "node --watch src/server.js"
   },
   "keywords": [],
