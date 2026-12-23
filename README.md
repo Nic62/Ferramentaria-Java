@@ -31,3 +31,6 @@ Defina `ADMIN_PASSWORD` antes da primeira execução; caso contrário, a senha t
 - Administrador: atende, edita estoque, realiza checklist e mantém uma base separada de empréstimos externos (`external_loans`).
 - Alertas administrativos quando o estoque disponível é zero ou há empréstimos registrados. A quantidade física total precisa ser verificada manualmente: o sistema não a deduz sozinho.
 - A base externa registra empréstimos conhecidos e não altera automaticamente o saldo. Evite duplicar registros de empréstimos do módulo de solicitações.
+
+
+V3: Checklist por Celula. Admin configura celulas e ferramentas; Montador/Consulta registra bipagens. Alertas em Checklist por Celula no perfil admin. Em bancos SQLite anteriores, use perfil Consulta para montadores devido a restricao legada de papeis; novos bancos aceitam Montador.
