@@ -453,7 +453,7 @@ app.post('/api/users', requireAuth, adminOnly, upload.single('photo'), (req, res
   const login = String(b.login || '').trim();
   const role = String(b.role || 'operador');
   if (!name || !login) { removePhoto(req.file?.filename); return fail(res, 400, 'Informe nome e login.'); }
-  if (!['admin', 'operador', 'consulta'].includes(role)) { removePhoto(req.file?.filename); return fail(res, 400, 'Nível de acesso inválido.'); }
+  if (!['admin', 'operador', 'consulta', 'montador'].includes(role)) { removePhoto(req.file?.filename); return fail(res, 400, 'Nível de acesso inválido.'); }
   if (!b.password || String(b.password).length < 8) { removePhoto(req.file?.filename); return fail(res, 400, 'A senha precisa ter pelo menos 8 caracteres.'); }
   try {
     const info = db.prepare('INSERT INTO users (name,login,password_hash,role,photo) VALUES (?,?,?,?,?)')
@@ -473,7 +473,7 @@ app.put('/api/users/:id', requireAuth, adminOnly, upload.single('photo'), (req, 
   const role = String(b.role || user.role);
   const active = b.active === undefined ? user.active : (b.active === '1' || b.active === 'true' ? 1 : 0);
   if (!name) { removePhoto(req.file?.filename); return fail(res, 400, 'Informe o nome.'); }
-  if (!['admin', 'operador', 'consulta'].includes(role)) { removePhoto(req.file?.filename); return fail(res, 400, 'Nível de acesso inválido.'); }
+  if (!['admin', 'operador', 'consulta', 'montador'].includes(role)) { removePhoto(req.file?.filename); return fail(res, 400, 'Nível de acesso inválido.'); }
   if (user.id === req.user.id && (role !== 'admin' || !active)) {
     removePhoto(req.file?.filename);
     return fail(res, 400, 'Você não pode rebaixar ou desativar o seu próprio usuário.');
@@ -641,6 +641,24 @@ CREATE TABLE IF NOT EXISTS cell_tools(cell_id INTEGER NOT NULL REFERENCES cells(
 CREATE TABLE IF NOT EXISTS cell_checks(id INTEGER PRIMARY KEY, cell_id INTEGER NOT NULL REFERENCES cells(id), user_id INTEGER NOT NULL REFERENCES users(id), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, closed_at TEXT);
 CREATE TABLE IF NOT EXISTS cell_scans(check_id INTEGER NOT NULL REFERENCES cell_checks(id), item_id INTEGER NOT NULL REFERENCES items(id), observed INTEGER NOT NULL CHECK(observed>=0), PRIMARY KEY(check_id,item_id));
 `);
+// Migra bancos antigos sem apagar usuarios, senhas ou historico.
+const oldUserSchema=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").get()?.sql||'';
+if (!oldUserSchema.includes("'montador'")) {
+ db.exec(`PRAGMA foreign_keys=OFF; BEGIN IMMEDIATE;
+ CREATE TABLE users_new (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+ login TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL,
+ role TEXT NOT NULL CHECK(role IN ('admin','operador','consulta','montador')),
+ photo TEXT, active INTEGER NOT NULL DEFAULT 1,
+ created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')));
+ INSERT INTO users_new(id,name,login,password_hash,role,photo,active,created_at)
+ SELECT id,name,login,password_hash,role,photo,active,created_at FROM users;
+ DROP TABLE users;
+ ALTER TABLE users_new RENAME TO users;
+ COMMIT; PRAGMA foreign_keys=ON;`);
+ const issues=db.prepare('PRAGMA foreign_key_check').all();
+ if(issues.length)throw new Error('Falha na integridade da migracao de usuarios.');
+}
 const cellAccess=requireRole('admin','montador','consulta');
 app.get('/api/cells',requireAuth,cellAccess,(req,res)=>{
  const cells=db.prepare('SELECT id,name FROM cells WHERE active=1 ORDER BY name').all();
