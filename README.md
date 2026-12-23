@@ -34,3 +34,5 @@ Defina `ADMIN_PASSWORD` antes da primeira execução; caso contrário, a senha t
 
 
 V3: Checklist por Celula. Admin configura celulas e ferramentas; Montador/Consulta registra bipagens. Alertas em Checklist por Celula no perfil admin. Em bancos SQLite anteriores, use perfil Consulta para montadores devido a restricao legada de papeis; novos bancos aceitam Montador.
+
+V4: cadastro de Montador liberado e migracao automatica de tabela users antiga, preservando registros.
