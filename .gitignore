@@ -1,7 +1,7 @@
 node_modules/
+data/
+uploads/
 .env
-data/*.db
-data/*.db-wal
-data/*.db-shm
-uploads/*
-!uploads/.gitkeep
+*.db
+*.db-shm
+*.db-wal
